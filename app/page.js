@@ -1,65 +1,191 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import Head from "next/head";
 
 export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [category, setCategory] = useState("all");
+
+  useEffect(() => {
+    fetch("https://fakestoreapi.com/products")
+      .then((res) => res.json())
+      .then((data) => setProducts(data));
+  }, []);
+
+  const filteredProducts =
+    category === "all"
+      ? products
+      : products.filter((p) => p.category === category);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div>
+      {/* SEO */}
+      <Head>
+        <title>Product Listing Page</title>
+        <meta name="description" content="Browse products with filters" />
+      </Head>
+
+      {/* Header */}
+      <header className="header">
+        <h2 className="logo">Shop</h2>
+        <nav>
+          <span>Home</span>
+          <span>Products</span>
+        </nav>
+      </header>
+
+      <h1 className="title">Products</h1>
+
+      <div className="container">
+        {/* Sidebar */}
+        <aside className="sidebar">
+          <h2>Filters</h2>
+
+          <p onClick={() => setCategory("all")}>All</p>
+          <p onClick={() => setCategory("men's clothing")}>Men</p>
+          <p onClick={() => setCategory("women's clothing")}>Women</p>
+          <p onClick={() => setCategory("electronics")}>Electronics</p>
+          <p onClick={() => setCategory("jewelery")}>Jewelery</p>
+        </aside>
+
+        {/* Product Grid */}
+        <main className="grid">
+          {filteredProducts.map((p) => (
+            <div key={p.id} className="card">
+              <img src={p.image} alt={p.title} />
+              <h2>{p.title}</h2>
+              <p>₹ {p.price}</p>
+            </div>
+          ))}
+        </main>
+      </div>
+
+      {/* Footer */}
+      <footer className="footer">
+        <p>© 2026 My Store. All rights reserved.</p>
+      </footer>
+
+      <style jsx>{`
+        body {
+          margin: 0;
+          font-family: Arial, sans-serif;
+        }
+
+        /* Header */
+        .header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 15px 30px;
+          border-bottom: 1px solid #ddd;
+          background: #fff;
+        }
+
+        .logo {
+          font-weight: bold;
+          font-size: 20px;
+        }
+
+        nav span {
+          margin-left: 20px;
+          cursor: pointer;
+        }
+
+        /* Title */
+        .title {
+          text-align: center;
+          margin: 20px 0;
+        }
+
+        /* Layout */
+        .container {
+          display: flex;
+        }
+
+        .sidebar {
+          width: 220px;
+          padding: 20px;
+          border-right: 1px solid #ccc;
+        }
+
+        .sidebar p {
+          cursor: pointer;
+          margin: 10px 0;
+        }
+
+        .sidebar p:hover {
+          color: blue;
+        }
+
+        /* Grid */
+        .grid {
+          flex: 1;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 20px;
+          padding: 20px;
+        }
+
+        /* Card */
+        .card {
+          border: 1px solid #eee;
+          padding: 15px;
+          text-align: center;
+          background: #fff;
+          border-radius: 10px;
+          transition: 0.3s;
+        }
+
+        .card:hover {
+          transform: scale(1.05);
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        img {
+          width: 100%;
+          height: 200px;
+          object-fit: contain;
+        }
+
+        h2 {
+          font-size: 14px;
+          margin: 10px 0;
+        }
+
+        p {
+          font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+          text-align: center;
+          padding: 15px;
+          border-top: 1px solid #ddd;
+          margin-top: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+          .container {
+            flex-direction: column;
+          }
+
+          .sidebar {
+            width: 100%;
+          }
+
+          .grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+
+        @media (max-width: 480px) {
+          .grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
     </div>
   );
 }
