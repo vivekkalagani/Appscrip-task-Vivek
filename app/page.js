@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Head from "next/head";
 
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [category, setCategory] = useState("all");
+  const [sort, setSort] = useState("");
 
   useEffect(() => {
     fetch("https://fakestoreapi.com/products")
@@ -13,34 +13,50 @@ export default function Home() {
       .then((data) => setProducts(data));
   }, []);
 
-  const filteredProducts =
+  if (products.length === 0) {
+    return <h2 style={{ textAlign: "center" }}>Loading...</h2>;
+  }
+
+  let filtered =
     category === "all"
       ? products
       : products.filter((p) => p.category === category);
 
+  if (sort === "low") {
+    filtered.sort((a, b) => a.price - b.price);
+  } else if (sort === "high") {
+    filtered.sort((a, b) => b.price - a.price);
+  }
+
   return (
     <div>
-      {/* SEO */}
-      <Head>
-        <title>Product Listing Page</title>
-        <meta name="description" content="Browse products with filters" />
-      </Head>
-
-      {/* Header */}
+      {/* HEADER */}
       <header className="header">
-        <h2 className="logo">Shop</h2>
-        <nav>
-          <span>Home</span>
-          <span>Products</span>
-        </nav>
+        <h2>Shop</h2>
+
+        <input placeholder="Search products..." className="search" />
+
+        <div className="icons">
+          <span>❤️</span>
+          <span>🛒</span>
+        </div>
       </header>
 
-      <h1 className="title">Products</h1>
+      {/* TOP BAR */}
+      <div className="topbar">
+        <p>Showing {filtered.length} products</p>
+
+        <select onChange={(e) => setSort(e.target.value)}>
+          <option value="">Sort</option>
+          <option value="low">Price: Low → High</option>
+          <option value="high">Price: High → Low</option>
+        </select>
+      </div>
 
       <div className="container">
-        {/* Sidebar */}
+        {/* SIDEBAR */}
         <aside className="sidebar">
-          <h2>Filters</h2>
+          <h3>Filters</h3>
 
           <p onClick={() => setCategory("all")}>All</p>
           <p onClick={() => setCategory("men's clothing")}>Men</p>
@@ -49,64 +65,68 @@ export default function Home() {
           <p onClick={() => setCategory("jewelery")}>Jewelery</p>
         </aside>
 
-        {/* Product Grid */}
+        {/* GRID */}
         <main className="grid">
-          {filteredProducts.map((p) => (
+          {filtered.map((p) => (
             <div key={p.id} className="card">
-              <img src={p.image} alt={p.title} />
-              <h2>{p.title}</h2>
-              <p>₹ {p.price}</p>
+              <img src={p.image} />
+
+              <h4>{p.title}</h4>
+
+              <p className="rating">⭐ {p.rating.rate}</p>
+
+              <p className="price">₹ {p.price.toFixed(2)}</p>
+
+              <button>Add to Cart</button>
             </div>
           ))}
         </main>
       </div>
 
-      {/* Footer */}
-      <footer className="footer">
-        <p>© 2026 My Store. All rights reserved.</p>
-      </footer>
-
       <style jsx>{`
         body {
+          font-family: Arial;
           margin: 0;
-          font-family: Arial, sans-serif;
+          background: #f5f5f5;
         }
 
-        /* Header */
+        /* HEADER */
         .header {
           display: flex;
           justify-content: space-between;
           align-items: center;
           padding: 15px 30px;
+          background: white;
           border-bottom: 1px solid #ddd;
-          background: #fff;
         }
 
-        .logo {
-          font-weight: bold;
-          font-size: 20px;
+        .search {
+          width: 300px;
+          padding: 8px;
         }
 
-        nav span {
-          margin-left: 20px;
+        .icons span {
+          margin-left: 15px;
           cursor: pointer;
         }
 
-        /* Title */
-        .title {
-          text-align: center;
-          margin: 20px 0;
+        /* TOPBAR */
+        .topbar {
+          display: flex;
+          justify-content: space-between;
+          padding: 10px 30px;
+          background: white;
         }
 
-        /* Layout */
+        /* LAYOUT */
         .container {
           display: flex;
         }
 
         .sidebar {
           width: 220px;
+          background: white;
           padding: 20px;
-          border-right: 1px solid #ccc;
         }
 
         .sidebar p {
@@ -114,11 +134,6 @@ export default function Home() {
           margin: 10px 0;
         }
 
-        .sidebar p:hover {
-          color: blue;
-        }
-
-        /* Grid */
         .grid {
           flex: 1;
           display: grid;
@@ -127,52 +142,39 @@ export default function Home() {
           padding: 20px;
         }
 
-        /* Card */
+        /* CARD */
         .card {
-          border: 1px solid #eee;
+          background: white;
           padding: 15px;
-          text-align: center;
-          background: #fff;
           border-radius: 10px;
-          transition: 0.3s;
-        }
-
-        .card:hover {
-          transform: scale(1.05);
-          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+          text-align: center;
         }
 
         img {
           width: 100%;
-          height: 200px;
+          height: 180px;
           object-fit: contain;
         }
 
-        h2 {
-          font-size: 14px;
-          margin: 10px 0;
+        .rating {
+          color: orange;
         }
 
-        p {
+        .price {
           font-weight: bold;
         }
 
-        /* Footer */
-        .footer {
-          text-align: center;
-          padding: 15px;
-          border-top: 1px solid #ddd;
-          margin-top: 20px;
+        button {
+          margin-top: 10px;
+          padding: 8px;
+          background: black;
+          color: white;
+          border: none;
         }
 
-        /* Responsive */
         @media (max-width: 768px) {
           .container {
             flex-direction: column;
-          }
-
-          .sidebar {
-            width: 100%;
           }
 
           .grid {
